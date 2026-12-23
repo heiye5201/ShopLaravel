@@ -36,7 +36,7 @@ async function save() {
 <template>
     <div class="page-heading">
         <div>
-            <p class="eyebrow">ACCOUNT</p>
+            <RouterLink to="/settings" class="text-link">返回设置</RouterLink>
             <h1>账号设置</h1>
             <p class="muted">管理你的个人信息与登录密码。</p>
         </div>

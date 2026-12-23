@@ -44,6 +44,7 @@ async function mockApi(page, initiallyLoggedIn = false) {
                 contentType: "application/json",
                 body: JSON.stringify(body),
             });
+        if (path === "/apps") return reply({ data: [] });
         if (path === "/csrf") return reply({ token: "test-csrf-token" });
         if (path === "/login") {
             if (request.postDataJSON().password !== "valid-password") {
@@ -141,13 +142,15 @@ async function mockApi(page, initiallyLoggedIn = false) {
     return requests;
 }
 
-async function navigate(page, title) {
+async function navigate(page, title, parentTitle) {
     const mobileMenu = page.getByRole("button", { name: "打开导航" });
     if (await mobileMenu.isVisible()) await mobileMenu.click();
-    await page
-        .getByRole("navigation", { name: "后台栏目" })
-        .getByRole("link", { name: title })
-        .click();
+    const nav = page.getByRole("navigation", { name: "后台栏目" });
+    if (parentTitle) {
+        const parent = nav.getByRole("button", { name: parentTitle, exact: true });
+        if (await parent.getAttribute("aria-expanded") === "false") await parent.click();
+    }
+    await nav.getByRole("link", { name: title }).click();
 }
 
 test("登录保护、错误提示、登录后返回目标栏目，退出后禁止继续访问", async ({
@@ -167,7 +170,24 @@ test("登录保护、错误提示、登录后返回目标栏目，退出后禁�
     await expect(page.getByRole("heading", { name: "商品管理" })).toBeVisible();
     const login = requests.find((r) => r.path === "/login");
     expect(login.headers["x-csrf-token"]).toBe("test-csrf-token");
-    await page.getByRole("button", { name: "退出登录" }).click();
+    const account = page.locator("summary").filter({ hasText: "商城管理员" });
+    const logout = page.getByRole("button", { name: "退出登录" });
+    const notification = page.locator("summary[aria-label='通知']");
+    const preview = page.locator(".topbar-right").getByRole("link", { name: "预览", exact: true });
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute("href", "/liquid/theme-demo");
+    await expect(preview).toHaveAttribute("target", "_blank");
+    await expect(page.locator(".sidebar").getByRole("link", { name: "访问商城", includeHidden: true })).toHaveCount(0);
+    await notification.click();
+    await expect(page.getByRole("region", { name: "后台通知" })).toContainText("暂无通知");
+    await expect(logout).toBeHidden();
+    await account.click();
+    await expect(page.getByRole("region", { name: "后台通知" })).toBeHidden();
+    await expect(page.locator(".account-menu").getByRole("link", { name: "账号设置" })).toBeVisible();
+    await account.press("Escape");
+    await expect(logout).toBeHidden();
+    await account.click();
+    await logout.click();
     await expect(page).toHaveURL(/\/admin\/login/);
     await page.goto("/admin/settings");
     await expect(page).toHaveURL(/\/admin\/login/);
@@ -183,7 +203,7 @@ test("商品新增、搜索、编辑与上下架可完成，栏目与窄屏导�
     await expect(
         page.getByRole("heading", { name: "工作台", exact: true }),
     ).toBeVisible();
-    await navigate(page, "商品列表");
+    await navigate(page, "商品列表", "商品管理");
     await page
         .getByRole("button", { name: "添加商品", exact: true })
         .first()
@@ -236,11 +256,15 @@ test("商品新增、搜索、编辑与上下架可完成，栏目与窄屏导�
     await expect(
         page.getByRole("row").filter({ hasText: "日常帆布袋" }),
     ).toBeVisible();
-    await navigate(page, "AI 营销");
-    await expect(
-        page.getByText("AI 服务尚未配置", { exact: true }),
-    ).toBeVisible();
-    await navigate(page, "账号设置");
+    const nav = page.getByRole("navigation", { name: "后台栏目" });
+    await expect(nav.getByRole("link", { name: "高级样式", includeHidden: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "AI 营销", includeHidden: true })).toHaveCount(0);
+    await navigate(page, "已安装应用", "应用中心");
+    await expect(page.getByRole("heading", { name: "暂无已安装的应用" })).toBeVisible();
+    await navigate(page, "设置");
+    await expect(page.getByRole("heading", { name: "设置", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: /账号设置/ }).click();
+    await expect(page).toHaveURL(/\/admin\/settings\/account$/);
     await page.getByRole("textbox", { name: "姓名" }).fill("新的管理员");
     await page.getByLabel("当前密码").fill("valid-password");
     await page.getByRole("button", { name: "保存更改" }).click();
@@ -450,7 +474,7 @@ test("商品管理子栏目支持折叠、导航、刷新和准确选中", async
     await page.reload();
     if (await page.getByRole("button", { name: "打开导航" }).isVisible()) await page.getByRole("button", { name: "打开导航" }).click();
     await expect(nav.getByRole("link", { name: "库存列表", exact: true })).toHaveClass(/selected/);
-    await expect(nav.getByRole("link", { name: "商品列表", exact: true })).not.toHaveClass(/selected/);
+    await expect(nav.getByRole("link", { name: "商品列表", exact: true, includeHidden: true })).not.toHaveClass(/selected/);
     await nav.getByRole("link", { name: "商品分类", exact: true }).click();
     await expect(page.getByRole("heading", { name: "商品分类", exact: true })).toBeVisible();
     await navigate(page, "商品列表");
@@ -586,7 +610,7 @@ test("订单模块支持独立折叠、页面跳转和刷新选中", async ({ pa
     await expect(parent).toHaveAttribute("aria-expanded", "true");
     await parent.click();
     await expect(nav.getByRole("link", { name: "所有订单", exact: true })).not.toBeVisible();
-    await expect(nav.getByRole("link", { name: "商品列表", exact: true })).toBeVisible();
+    await expect(nav.getByRole("button", { name: "商品管理", exact: true })).toHaveAttribute("aria-expanded", "false");
     await parent.click();
     await nav.getByRole("link", { name: "弃单管理", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/orders\/abandoned$/);
@@ -594,8 +618,8 @@ test("订单模块支持独立折叠、页面跳转和刷新选中", async ({ pa
     await page.reload();
     await openNav();
     await expect(nav.getByRole("link", { name: "弃单管理", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "所有订单", exact: true })).not.toHaveClass(/selected/);
-    await expect(nav.getByRole("link", { name: "商品列表", exact: true })).not.toHaveClass(/selected/);
+    await expect(nav.getByRole("link", { name: "所有订单", exact: true, includeHidden: true })).not.toHaveClass(/selected/);
+    await expect(nav.getByRole("link", { name: "商品列表", exact: true, includeHidden: true })).not.toHaveClass(/selected/);
     await nav.getByRole("link", { name: "所有订单", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/orders$/);
 });
@@ -613,13 +637,13 @@ test("顾客管理栏目支持跳转、刷新和选中", async ({ page }) => {
     if (await mobileMenu.isVisible()) await mobileMenu.click();
     const nav = page.getByRole("navigation", { name: "后台栏目" });
     await expect(nav.getByRole("link", { name: "顾客管理", exact: true })).toHaveClass(/selected/);
-    await expect(nav.getByRole("link", { name: "所有订单", exact: true })).not.toHaveClass(/selected/);
+    await expect(nav.getByRole("link", { name: "所有订单", exact: true, includeHidden: true })).not.toHaveClass(/selected/);
     await nav.getByRole("link", { name: "工作台", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/?$/);
 });
 
 
-test("店铺管理支持折叠、三个栏目跳转及刷新选中", async ({ page }) => {
+test("店铺管理支持折叠、栏目跳转及刷新选中", async ({ page }) => {
     await mockApi(page, true);
     await page.goto("/admin/shop");
     await expect(page).toHaveURL(/\/admin\/shop\/pages$/);
@@ -630,9 +654,10 @@ test("店铺管理支持折叠、三个栏目跳转及刷新选中", async ({ pa
     await expect(parent).toHaveAttribute("aria-expanded", "true");
     await parent.click();
     await expect(nav.getByRole("link", { name: "页面管理", exact: true })).not.toBeVisible();
-    await expect(nav.getByRole("link", { name: "商品列表", exact: true })).toBeVisible();
+    await expect(nav.getByRole("button", { name: "商品管理", exact: true })).toHaveAttribute("aria-expanded", "false");
     await parent.click();
-    for (const [title, path] of [["菜单栏", "menus"], ["主页SEO", "seo"], ["页面管理", "pages"]]) {
+    await expect(nav.locator("#navigation-shop a").first()).toHaveText("店铺装修");
+    for (const [title, path] of [["店铺装修", "design"], ["菜单栏", "menus"], ["主页SEO", "seo"], ["页面管理", "pages"]]) {
         await nav.getByRole("link", { name: title, exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`/admin/shop/${path}$`));
         await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
@@ -641,4 +666,35 @@ test("店铺管理支持折叠、三个栏目跳转及刷新选中", async ({ pa
         await expect(nav.getByRole("link", { name: title, exact: true })).toHaveAttribute("aria-current", "page");
         await expect(nav.locator(".nav-child.selected")).toHaveCount(1);
     }
+});
+
+test("工作台和设置默认收起二级栏目，点击后可展开", async ({ page }) => {
+    await mockApi(page, true);
+    await page.goto("/admin/");
+    const nav = page.getByRole("navigation", { name: "后台栏目" });
+    const openNav = async () => {
+        await expect(page.locator(".topbar")).toBeVisible();
+        const button = page.getByRole("button", { name: "打开导航" });
+        if (await button.isVisible()) await button.click();
+    };
+    await openNav();
+    for (const title of ["商品管理", "订单模块", "店铺管理", "应用中心"]) {
+        await expect(nav.getByRole("button", { name: title, exact: true })).toHaveAttribute("aria-expanded", "false");
+    }
+    await nav.getByRole("button", { name: "应用中心", exact: true }).click();
+    await expect(nav.getByRole("link", { name: "已安装应用", exact: true })).toBeVisible();
+    await nav.getByRole("link", { name: "应用市场", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/apps\/marketplace$/);
+    await openNav();
+    await expect(nav.getByRole("link", { name: "应用市场", exact: true })).toHaveAttribute("aria-current", "page");
+    await nav.getByRole("link", { name: "设置", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+    await openNav();
+    for (const title of ["商品管理", "订单模块", "店铺管理", "应用中心"]) {
+        await expect(nav.getByRole("button", { name: title, exact: true })).toHaveAttribute("aria-expanded", "false");
+    }
+    await nav.getByRole("link", { name: "工作台", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/?$/);
+    await openNav();
+    await expect(nav.getByRole("button", { name: "应用中心", exact: true })).toHaveAttribute("aria-expanded", "false");
 });

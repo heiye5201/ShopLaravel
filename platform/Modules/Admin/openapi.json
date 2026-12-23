@@ -2702,6 +2702,365 @@
           }
         }
       }
+    },
+    "/shop/seo": {
+      "get": {
+        "operationId": "shopSeoShow",
+        "summary": "读取商城主页SEO设置",
+        "responses": {
+          "200": {
+            "description": "SEO设置，未配置时三个字段均为空字符串",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "description",
+                        "keywords"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "maxLength": 75
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 320
+                        },
+                        "keywords": {
+                          "type": "string",
+                          "maxLength": 1000,
+                          "description": "逗号分隔的关键词；去除空白、空项及重复项后最多10个"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          }
+        }
+      },
+      "put": {
+        "operationId": "shopSeoUpdate",
+        "summary": "保存商城主页SEO设置；空字符串清空对应字段",
+        "description": "使用登录 Session 和 X-CSRF-TOKEN；完整提交三个字段。成功后写入数据库。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "description",
+                  "keywords"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 75
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 320
+                  },
+                  "keywords": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "逗号分隔的关键词；去除空白、空项及重复项后最多10个"
+                  }
+                }
+              },
+              "example": {
+                "title": "商城主页",
+                "description": "商城简介",
+                "keywords": "商城,商品"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SEO设置，未配置时三个字段均为空字符串",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "description",
+                        "keywords"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "maxLength": 75
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 320
+                        },
+                        "keywords": {
+                          "type": "string",
+                          "maxLength": 1000,
+                          "description": "逗号分隔的关键词；去除空白、空项及重复项后最多10个"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "419": {
+            "description": "CSRF校验失败"
+          },
+          "422": {
+            "description": "字段缺失、类型错误或超过长度限制"
+          }
+        }
+      }
+    },
+    "/shop/pages": {
+      "get": {
+        "operationId": "shopPagesIndex",
+        "summary": "读取自定义页面和政策条款，按修改时间倒序",
+        "responses": {
+          "200": {
+            "description": "列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShopPage"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          }
+        }
+      },
+      "post": {
+        "operationId": "shopPagesStore",
+        "summary": "创建自定义页面或政策条款",
+        "description": "使用登录 Session 和 X-CSRF-TOKEN。保存后台页面记录及状态，不生成前台页面路由。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "title",
+                  "status",
+                  "content"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "custom",
+                      "policy"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
+                  },
+                  "policy_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "privacy",
+                      "terms",
+                      "refund",
+                      "shipping",
+                      "other",
+                      null
+                    ],
+                    "description": "政策条款必填；自定义页面保存为 null"
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000,
+                    "description": "页面正文，富文本HTML；保存时清理不安全标签与属性，保留常用排版、链接和图片"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShopPage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "419": {
+            "description": "CSRF校验失败"
+          },
+          "422": {
+            "description": "字段校验失败"
+          }
+        }
+      }
+    },
+    "/shop/pages/{page}": {
+      "patch": {
+        "operationId": "shopPagesUpdate",
+        "summary": "编辑页面；页面种类 kind 不可修改",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "title",
+                  "status",
+                  "content"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "custom",
+                      "policy"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
+                  },
+                  "policy_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "privacy",
+                      "terms",
+                      "refund",
+                      "shipping",
+                      "other",
+                      null
+                    ],
+                    "description": "政策条款必填；自定义页面保存为 null"
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000,
+                    "description": "页面正文，富文本HTML；保存时清理不安全标签与属性，保留常用排版、链接和图片"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShopPage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "页面不存在"
+          },
+          "401": {
+            "description": "未登录"
+          },
+          "419": {
+            "description": "CSRF校验失败"
+          },
+          "422": {
+            "description": "字段校验失败"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3864,6 +4223,62 @@
             }
           }
         ]
+      },
+      "ShopPage": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "custom",
+              "policy"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "policy_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "privacy",
+              "terms",
+              "refund",
+              "shipping",
+              "other",
+              null
+            ],
+            "description": "政策条款必填；自定义页面保存为 null"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "description": "页面正文，富文本HTML；保存时清理不安全标签与属性，保留常用排版、链接和图片"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   }

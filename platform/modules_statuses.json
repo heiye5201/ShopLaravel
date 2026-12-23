@@ -1,5 +1,6 @@
 {
     "Liquid": true,
     "AdminGraphQl": true,
-    "Admin": true
+    "Admin": true,
+    "TankBattle": true
 }

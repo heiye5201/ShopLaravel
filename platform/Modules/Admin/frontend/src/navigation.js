@@ -70,6 +70,11 @@ export const defaultNavigation = [
                 "icon": "store",
                 "children": [
                     {
+                        "path": "/shop/design",
+                        "title": "店铺装修",
+                        "enabled": true
+                    },
+                    {
                         "path": "/shop/pages",
                         "title": "页面管理",
                         "enabled": true
@@ -88,16 +93,22 @@ export const defaultNavigation = [
                 "enabled": true
             },
             {
-                "path": "/advanced-styles",
-                "title": "高级样式",
+                "path": "/apps",
+                "title": "应用中心",
                 "icon": "grid",
-                "enabled": true
-            },
-            {
-                "path": "/marketing",
-                "title": "AI 营销",
-                "icon": "spark",
-                "enabled": true
+                "enabled": true,
+                "children": [
+                    {
+                        "path": "/apps/installed",
+                        "title": "已安装应用",
+                        "enabled": true
+                    },
+                    {
+                        "path": "/apps/marketplace",
+                        "title": "应用市场",
+                        "enabled": true
+                    }
+                ]
             }
         ],
         "id": "operations"
@@ -107,7 +118,7 @@ export const defaultNavigation = [
         "items": [
             {
                 "path": "/settings",
-                "title": "账号设置",
+                "title": "设置",
                 "icon": "settings",
                 "enabled": true
             }

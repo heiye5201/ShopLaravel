@@ -86,6 +86,38 @@ class NavigationController extends Controller
 
     private function response(array $groups): JsonResponse
     {
-        return response()->json(['data' => $groups, 'defaults' => config('admin.navigation')])->header('Cache-Control', 'no-store');
+        $defaults = config('admin.navigation');
+        $operations = collect($defaults)->firstWhere('id', 'operations');
+        $apps = collect($operations['items'])->firstWhere('path', '/apps');
+        $shop = collect($operations['items'])->firstWhere('path', '/shop');
+        $design = collect($shop['children'])->firstWhere('path', '/shop/design');
+
+        foreach ($groups as &$group) {
+            if ($group['id'] === 'operations') {
+                $group['items'] = array_values(array_filter(
+                    $group['items'],
+                    fn (array $item) => ! in_array($item['path'], ['/advanced-styles', '/marketing'], true),
+                ));
+                if (! in_array($apps['path'], array_column($group['items'], 'path'), true)) {
+                    $group['items'][] = $apps;
+                }
+            }
+            foreach ($group['items'] as &$item) {
+                if ($item['path'] === '/settings' && $item['title'] === '账号设置') {
+                    $item['title'] = '设置';
+                }
+                if ($item['path'] === '/shop') {
+                    $paths = array_column($item['children'], 'path');
+                    if (! in_array($design['path'], $paths, true)) {
+                        $position = array_search('/shop/pages', $paths, true);
+                        array_splice($item['children'], $position === false ? 0 : $position, 0, [$design]);
+                    }
+                }
+            }
+            unset($item);
+        }
+        unset($group);
+
+        return response()->json(['data' => $groups, 'defaults' => $defaults])->header('Cache-Control', 'no-store');
     }
 }

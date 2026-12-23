@@ -48,7 +48,7 @@ class NavigationTest extends TestCase
         $groups[1]['items'][3]['enabled'] = false;
         $invalid[] = $groups;
         $groups = $defaults;
-        $groups[1]['items'][3]['children'][1]['enabled'] = false;
+        $groups[1]['items'][3]['children'][2]['enabled'] = false;
         $invalid[] = $groups;
         $groups = $defaults;
         $groups[1]['items'][0]['title'] = ' ';
@@ -69,5 +69,31 @@ class NavigationTest extends TestCase
             $this->putJson('/api/v1/admin/navigation', ['groups' => $groups])->assertUnprocessable();
         }
         $this->assertDatabaseCount('shop_menus', 0);
+    }
+
+    public function test_saved_sidebar_gets_new_columns_without_resetting_other_columns(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $groups = config('admin.navigation');
+        array_pop($groups[1]['items']);
+        $groups[1]['items'][] = ['path' => '/advanced-styles', 'title' => '高级样式', 'enabled' => true];
+        $groups[1]['items'][] = ['path' => '/marketing', 'title' => 'AI 营销', 'enabled' => true];
+        $children = &$groups[1]['items'][3]['children'];
+        array_shift($children);
+        $children = array_reverse($children);
+        $children[0]['title'] = '自定义 SEO';
+        ShopMenu::query()->create(['placement' => 'sidebar', 'name' => '后台导航', 'items' => $groups]);
+
+        $groups = $this->getJson('/api/v1/admin/navigation')
+            ->assertOk()
+            ->assertJsonPath('data.1.items.3.children.0.title', '自定义 SEO')
+            ->assertJsonPath('data.1.items.3.children.2.path', '/shop/design')
+            ->assertJsonPath('data.1.items.3.children.3.path', '/shop/pages')
+            ->assertJsonCount(5, 'data.1.items')
+            ->assertJsonPath('data.1.items.4.title', '应用中心')
+            ->assertJsonPath('data.1.items.4.children.0.path', '/apps/installed')
+            ->assertJsonPath('data.1.items.4.children.1.path', '/apps/marketplace')
+            ->json('data');
+        $this->putJson('/api/v1/admin/navigation', ['groups' => $groups])->assertOk();
     }
 }

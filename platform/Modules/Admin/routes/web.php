@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Services\AppCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AdminController as ConsoleController;
@@ -10,6 +11,8 @@ use Modules\Admin\Http\Controllers\InventoryController;
 use Modules\Admin\Http\Controllers\MarketingController;
 use Modules\Admin\Http\Controllers\MenuController;
 use Modules\Admin\Http\Controllers\NavigationController;
+use Modules\Admin\Http\Controllers\ShopPageController;
+use Modules\Admin\Http\Controllers\ShopSeoController;
 
 Route::get('/admin/{path?}', function () {
     $index = public_path('admin-app/index.html');
@@ -24,6 +27,18 @@ Route::prefix('api/v1/admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login');
 
     Route::middleware('auth')->group(function (): void {
+        Route::get('/apps', fn (AppCatalog $catalog) => ['data' => $catalog->listing()])->name('apps.index');
+        Route::put('/apps/{slug}', function (AppCatalog $catalog, Request $request, string $slug) {
+            $request->validate(['installed' => 'required|boolean']);
+            $catalog->setInstalled($slug, $request->boolean('installed'));
+
+            return ['data' => $catalog->listing()];
+        })->name('apps.update');
+        Route::get('/shop/pages', [ShopPageController::class, 'index'])->name('shop.pages.index');
+        Route::post('/shop/pages', [ShopPageController::class, 'store'])->name('shop.pages.store');
+        Route::patch('/shop/pages/{page}', [ShopPageController::class, 'update'])->name('shop.pages.update');
+        Route::get('/shop/seo', [ShopSeoController::class, 'show'])->name('shop.seo.show');
+        Route::put('/shop/seo', [ShopSeoController::class, 'update'])->name('shop.seo.update');
         Route::get('/advanced-styles/options', [AdvancedStyleController::class, 'options'])->name('advanced-styles.options');
         Route::get('/advanced-styles', [AdvancedStyleController::class, 'index'])->name('advanced-styles.index');
         Route::post('/advanced-styles', [AdvancedStyleController::class, 'store'])->name('advanced-styles.store');

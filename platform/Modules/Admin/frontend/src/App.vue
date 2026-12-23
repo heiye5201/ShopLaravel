@@ -9,10 +9,18 @@ import { visibleNavigation as groups, navigation, loadNavigation, resetNavigatio
 const route = useRoute();
 const router = useRouter();
 const mobileOpen = ref(false);
+const accountMenu = ref(null);
+const notificationMenu = ref(null);
 const loggingOut = ref(false);
-const sectionsOpen = ref({ "/products": true, "/orders": true, "/shop": true });
+const sectionsOpen = ref({});
 const logoutError = ref("");
 watch(() => auth.user?.id, id => { resetNavigation(); if (id) loadNavigation(); }, { immediate: true });
+function isSectionActive(path) {
+    return route.path === path || route.path.startsWith(path + "/");
+}
+function isSectionOpen(path) {
+    return sectionsOpen.value[path] ?? isSectionActive(path);
+}
 function isChildSelected(path, parent) {
     if (path === parent.path) {
         return (route.path === path || route.path.startsWith(path + "/")) && !parent.children.some(child => child.path !== path && (route.path === child.path || route.path.startsWith(child.path + "/")));
@@ -23,12 +31,22 @@ watch(
     () => route.path,
     () => {
         mobileOpen.value = false;
-        for (const path of Object.keys(sectionsOpen.value)) {
-            if (route.path === path || route.path.startsWith(path + "/")) sectionsOpen.value[path] = true;
-        }
+        closeMenu(accountMenu.value);
+        closeMenu(notificationMenu.value);
+        sectionsOpen.value = {};
         logoutError.value = "";
     },
 );
+function closeMenu(menu, restoreFocus = false) {
+    if (!menu?.open) return;
+    menu.open = false;
+    if (restoreFocus) menu.querySelector("summary").focus();
+}
+
+function onMenuFocusOut(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) closeMenu(event.currentTarget);
+}
+
 async function logout() {
     loggingOut.value = true;
     logoutError.value = "";
@@ -69,10 +87,10 @@ async function logout() {
                     <p>{{ group.label }}</p>
                     <template v-for="item in group.items" :key="item.path">
                         <template v-if="item.children">
-                            <button class="nav-item nav-parent" :class="{ 'section-active': route.path === item.path || route.path.startsWith(item.path + '/') }" :aria-expanded="sectionsOpen[item.path]" :aria-controls="`navigation-${item.path.slice(1)}`" @click="sectionsOpen[item.path] = !sectionsOpen[item.path]">
-                                <Icon :name="item.icon" /><span>{{ item.title }}</span><Icon name="chevron" :size="14" class="nav-chevron" :class="{ expanded: sectionsOpen[item.path] }" />
+                            <button class="nav-item nav-parent" :class="{ 'section-active': isSectionActive(item.path) }" :aria-expanded="isSectionOpen(item.path)" :aria-controls="`navigation-${item.path.slice(1)}`" @click="sectionsOpen[item.path] = !isSectionOpen(item.path)">
+                                <Icon :name="item.icon" /><span>{{ item.title }}</span><Icon name="chevron" :size="14" class="nav-chevron" :class="{ expanded: isSectionOpen(item.path) }" />
                             </button>
-                            <div v-show="sectionsOpen[item.path]" :id="`navigation-${item.path.slice(1)}`" class="nav-children">
+                            <div v-show="isSectionOpen(item.path)" :id="`navigation-${item.path.slice(1)}`" class="nav-children">
                                 <RouterLink v-for="child in item.children" :key="child.path" :to="child.path" class="nav-item nav-child" :class="{ selected: isChildSelected(child.path, item) }" :aria-current="(isChildSelected(child.path, item)) ? 'page' : undefined">
                                     <span>{{ child.title }}</span>
                                 </RouterLink>
@@ -84,17 +102,6 @@ async function logout() {
                     </template>
                 </div>
             </nav>
-            <div class="sidebar-bottom">
-                <a
-                    href="/liquid/theme-demo"
-                    target="_blank"
-                    rel="noopener"
-                    class="visit-store"
-                    ><Icon name="external" :size="17" />访问商城<Icon
-                        name="arrow"
-                        :size="16"
-                /></a>
-            </div>
         </aside>
         <div class="main-shell">
             <header class="topbar">
@@ -111,22 +118,43 @@ async function logout() {
                     }}</strong>
                 </div>
                 <div class="topbar-right">
-                    <span class="workspace-label"
-                        ><i class="online-dot"></i> 管理工作空间</span
-                    ><RouterLink to="/settings" class="user-link"
-                        ><span class="user-avatar">{{
-                            auth.user.name.slice(0, 1).toUpperCase()
-                        }}</span
-                        ><span>{{ auth.user.name }}</span></RouterLink
-                    ><button
-                        class="icon-button"
-                        :disabled="loggingOut"
-                        aria-label="退出登录"
-                        title="退出登录"
-                        @click="logout"
+                    <details
+                        ref="notificationMenu"
+                        class="topbar-menu"
+                        @focusout="onMenuFocusOut"
+                        @keydown.esc.stop="closeMenu(notificationMenu, true)"
                     >
-                        <Icon name="logout" :size="19" />
-                    </button>
+                        <summary class="icon-button notification-trigger" aria-label="通知" title="通知">
+                            <Icon name="bell" :size="19" />
+                        </summary>
+                        <section class="topbar-menu-panel notification-panel" aria-label="后台通知">
+                            <h2>通知</h2>
+                            <p class="muted">暂无通知</p>
+                        </section>
+                    </details>
+                    <a class="icon-button" href="/liquid/theme-demo" target="_blank" rel="noopener" aria-label="预览" title="预览">
+                        <Icon name="eye" :size="19" />
+                    </a>
+                    <details
+                        ref="accountMenu"
+                        class="topbar-menu account-menu"
+                        @focusout="onMenuFocusOut"
+                        @keydown.esc.stop="closeMenu(accountMenu, true)"
+                    >
+                        <summary class="user-link">
+                            <span class="user-avatar" aria-hidden="true">{{ auth.user.name.slice(0, 1).toUpperCase() }}</span>
+                            <span>{{ auth.user.name }}</span>
+                            <Icon name="chevron" :size="14" />
+                        </summary>
+                        <div class="topbar-menu-panel account-menu-panel">
+                            <RouterLink to="/settings/account" @click="closeMenu(accountMenu, true)">
+                                <Icon name="settings" :size="16" />账号设置
+                            </RouterLink>
+                            <button type="button" :disabled="loggingOut" @click="logout">
+                                <Icon name="logout" :size="16" />退出登录
+                            </button>
+                        </div>
+                    </details>
                 </div>
             </header>
             <main class="main-content">

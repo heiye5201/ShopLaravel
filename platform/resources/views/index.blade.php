@@ -42,6 +42,19 @@
                 <span class="enter">查看示例 →</span>
             </a>
         </nav>
+        @if ($apps->isNotEmpty())
+            <h2 style="margin-top: 40px">已安装应用</h2>
+            <nav aria-label="已安装应用" style="margin-top: 16px">
+                @foreach ($apps as $app)
+                    <a href="{{ $app['url'] }}">
+                        <span class="brand">{{ $app['category'] }}</span>
+                        <h2>{{ $app['title'] }}</h2>
+                        <p>{{ $app['description'] }}</p>
+                        <span class="enter">打开应用 →</span>
+                    </a>
+                @endforeach
+            </nav>
+        @endif
     </main>
 </body>
 </html>

@@ -4,7 +4,7 @@ import Login from "./views/Login.vue";
 import Dashboard from "./views/Dashboard.vue";
 import Products from "./views/Products.vue";
 import Marketing from "./views/Marketing.vue";
-import Settings from "./views/Settings.vue";
+import AccountSettings from "./views/Settings.vue";
 import NotFound from "./views/NotFound.vue";
 
 export const router = createRouter({
@@ -47,10 +47,25 @@ export const router = createRouter({
         { path: "/orders/abandoned", component: () => import("./views/OrderSection.vue"), meta: { title: "弃单管理", description: "弃单管理功能尚未接入。" } },
         { path: "/customers", component: () => import("./views/Customers.vue"), meta: { title: "顾客管理" } },
         { path: "/shop", redirect: "/shop/pages" },
-        { path: "/shop/pages", component: () => import("./views/ShopSection.vue"), meta: { title: "页面管理", description: "页面管理功能尚未接入。" } },
+        { path: "/shop/design", component: () => import("./views/ShopSection.vue"), meta: { title: "店铺装修", description: "店铺装修功能尚未接入。" } },
+        { path: "/shop/pages", component: () => import("./views/ShopPages.vue"), meta: { title: "页面管理" } },
+        { path: "/shop/pages/create/:kind(custom|policy)", component: () => import("./views/ShopPages.vue"), meta: { title: "创建页面" } },
+        { path: "/shop/pages/:pageId/edit", component: () => import("./views/ShopPages.vue"), meta: { title: "编辑页面" } },
         { path: "/shop/menus", component: () => import("./views/Menus.vue"), meta: { title: "菜单栏" } },
-        { path: "/shop/seo", component: () => import("./views/ShopSection.vue"), meta: { title: "主页SEO", description: "主页SEO设置功能尚未接入。" } },
-        { path: "/settings", component: Settings, meta: { title: "账号设置" } },
+        { path: "/shop/seo", component: () => import("./views/ShopSeo.vue"), meta: { title: "主页SEO" } },
+        { path: "/apps", redirect: "/apps/installed" },
+        {
+            path: "/apps/installed",
+            component: () => import("./views/AppCenter.vue"),
+            meta: { title: "已安装应用", emptyTitle: "暂无已安装的应用" },
+        },
+        {
+            path: "/apps/marketplace",
+            component: () => import("./views/AppCenter.vue"),
+            meta: { title: "应用市场", emptyTitle: "暂无可用应用" },
+        },
+        { path: "/settings", component: () => import("./views/SettingsOverview.vue"), meta: { title: "设置" } },
+        { path: "/settings/account", component: AccountSettings, meta: { title: "账号设置" } },
         {
             path: "/:pathMatch(.*)*",
             component: NotFound,

@@ -309,20 +309,6 @@ small {
     background: #ffffff25;
     color: white;
 }
-.sidebar-bottom {
-    margin-top: auto;
-}
-.visit-store {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 13px;
-    font-size: 11px;
-    border-top: 1px solid #303347;
-}
-.visit-store > svg:last-child {
-    margin-left: auto;
-}
 .main-shell {
     margin-left: var(--sidebar);
     width: calc(100% - var(--sidebar));
@@ -354,14 +340,17 @@ small {
 .topbar-right {
     display: flex;
     align-items: center;
-    gap: 23px;
+    gap: 4px;
 }
-.workspace-label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: #9a9faf;
-    font-size: 10px;
+.topbar-menu {
+    position: relative;
+}
+.topbar-menu > summary {
+    cursor: pointer;
+    list-style: none;
+}
+.topbar-menu > summary::-webkit-details-marker {
+    display: none;
 }
 .user-link {
     display: flex;
@@ -369,6 +358,9 @@ small {
     gap: 10px;
     font-size: 12px;
     color: #62697c;
+}
+.account-menu[open] .user-link > svg {
+    transform: rotate(90deg);
 }
 .user-avatar {
     height: 31px;
@@ -380,11 +372,45 @@ small {
     color: #8b76cf;
     font-weight: 600;
 }
-.topbar-right > .icon-button {
-    border-left: 1px solid #edf0f5;
-    border-radius: 0;
-    padding-left: 18px;
-    width: 40px;
+.topbar-menu-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 5;
+    min-width: 150px;
+    padding: 5px;
+    border: 1px solid #e9ecf2;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px #30334720;
+}
+.notification-panel {
+    width: 200px;
+    padding: 14px;
+}
+.notification-panel h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+.notification-panel p {
+    margin: 0;
+    font-size: 13px;
+}
+.account-menu-panel :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #454d63;
+    font-size: 13px;
+    text-align: left;
+}
+.account-menu-panel :is(a, button):hover {
+    background: #f4f5f9;
 }
 .main-content {
     padding: 32px 35px;
@@ -1329,9 +1355,6 @@ hr {
     .welcome-banner h2 {
         font-size: 21px;
     }
-    .workspace-label {
-        display: none;
-    }
     .marketing-grid {
         gap: 13px;
     }
@@ -1450,9 +1473,6 @@ hr {
     .breadcrumb > svg {
         display: none;
     }
-    .topbar-right {
-        gap: 7px;
-    }
     .user-link {
         gap: 7px;
         font-size: 11px;
@@ -1462,10 +1482,6 @@ hr {
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-    }
-    .topbar-right > .icon-button {
-        padding-left: 10px;
-        width: 36px;
     }
     .main-content {
         padding: 25px 17px;

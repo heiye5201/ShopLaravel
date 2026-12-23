@@ -2,10 +2,13 @@
 
 namespace Modules\Liquid\Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LiquidIndexTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_root_redirects_to_the_project_index_page(): void
     {
         $this->get('/')->assertRedirect('/index');

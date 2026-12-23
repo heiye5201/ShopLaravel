@@ -6,7 +6,12 @@ import "summernote/dist/lang/summernote-zh-CN.js";
 import "summernote/dist/summernote-lite.css";
 import { api, errorText } from "../api";
 
-const props = defineProps({ modelValue: { type: String, default: "" }, disabled: Boolean });
+const props = defineProps({
+    modelValue: { type: String, default: "" },
+    disabled: Boolean,
+    label: { type: String, default: "商品详情" },
+    placeholder: { type: String, default: "填写商品详情…" },
+});
 const emit = defineEmits(["update:modelValue"]);
 const editor = ref(null);
 const error = ref("");
@@ -50,7 +55,7 @@ onMounted(() => {
         styleWithCSS: true,
         height: 320,
         minHeight: 220,
-        placeholder: "填写商品详情…",
+        placeholder: props.placeholder,
         dialogsInBody: true,
         disableDragAndDrop: true,
         styleTags: ["p", "blockquote", "h2", "h3", "h4"],
@@ -66,7 +71,7 @@ onMounted(() => {
         callbacks: { onChange: sync, onImageUpload: uploadImages },
     });
     instance.summernote("code", props.modelValue || "");
-    instance.next(".note-editor").find(".note-editable").attr({ role: "textbox", "aria-label": "商品详情", "aria-multiline": "true" });
+    instance.next(".note-editor").find(".note-editable").attr({ role: "textbox", "aria-label": props.label, "aria-multiline": "true" });
     if (props.disabled) instance.summernote("disable");
 });
 watch(() => props.modelValue, (value) => {
@@ -91,7 +96,7 @@ defineExpose({ validate: () => {
 
 <template>
     <div class="rich-text-field">
-        <span class="rich-text-label">商品详情</span>
+        <span class="rich-text-label">{{ label }}</span>
         <div ref="editor"></div>
         <p v-if="uploading" role="status" class="muted">图片上传中…</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>

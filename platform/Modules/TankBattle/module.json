@@ -1,0 +1,12 @@
+{
+    "name": "TankBattle",
+    "alias": "tank-battle",
+    "description": "驾驶坦克穿越三张战场，拾取补给，击毁 12 辆敌方坦克。",
+    "providers": [],
+    "files": [],
+    "marketplace": {
+        "title": "钢铁前线 · 坦克大战",
+        "category": "游戏",
+        "assets": ["game.js", "vue.global.prod.js"]
+    }
+}

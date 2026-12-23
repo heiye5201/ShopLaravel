@@ -36,7 +36,7 @@ test("后台栏目默认纳入管理，保存名称、顺序、显示状态立�
     await page.getByLabel("子栏目名称 /products/categories", { exact: true }).fill("分类中心");
     await page.getByRole("button", { name: "上移子栏目 /products/categories", exact: true }).click();
     await page.getByLabel("显示栏目 /customers", { exact: true }).uncheck();
-    await page.getByRole("button", { name: "上移栏目 /marketing", exact: true }).click();
+    await page.getByRole("button", { name: "上移栏目 /apps", exact: true }).click();
     await page.getByRole("button", { name: "保存后台导航" }).click();
     await expect(page.getByRole("status")).toHaveText("后台导航已保存，左侧栏目已同步。");
     await openNav(page);
@@ -45,7 +45,7 @@ test("后台栏目默认纳入管理，保存名称、顺序、显示状态立�
     await expect(nav.getByRole("link", { name: "顾客管理", exact: true })).toHaveCount(0);
     await expect(nav.locator("#navigation-products .nav-child")).toHaveText(["商品列表", "分类中心", "库存列表"]);
     const titles = await nav.locator(".nav-group").nth(1).locator(":scope > .nav-item").allTextContents();
-    expect(titles.map(value => value.trim())).toEqual(["商品中心", "订单模块", "店铺管理", "AI 营销", "高级样式"]);
+    expect(titles.map(value => value.trim())).toEqual(["商品中心", "订单模块", "应用中心", "店铺管理"]);
     await page.reload();
     await expect(page.getByLabel("栏目名称 /products", { exact: true })).toHaveValue("商品中心");
     await expect(page.getByLabel("显示栏目 /customers", { exact: true })).not.toBeChecked();
