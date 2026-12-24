@@ -3,6 +3,7 @@
 namespace Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Services\AppCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -118,6 +119,8 @@ class NavigationController extends Controller
         }
         unset($group);
 
-        return response()->json(['data' => $groups, 'defaults' => $defaults])->header('Cache-Control', 'no-store');
+        $shortcuts = app(AppCatalog::class)->listing()->where('enabled', true)->where('in_navigation', true)->values();
+
+        return response()->json(['data' => $groups, 'defaults' => $defaults, 'shortcuts' => $shortcuts])->header('Cache-Control', 'no-store');
     }
 }

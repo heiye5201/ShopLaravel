@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 520" fill="none">
+ <defs>
+  <clipPath id="frame"><path d="M35 471V264a245 245 0 0 1 490 0v207z"/></clipPath>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5a17c"/><stop offset=".75" stop-color="#ffe5af"/></linearGradient>
+  <linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#438e89"/><stop offset="1" stop-color="#0c3943"/></linearGradient>
+  <pattern id="ripples" width="117" height="44" patternUnits="userSpaceOnUse">
+   <path d="M0 2h30m6 0h7m11 13h29m-5 16h39m-94-4h19m8 0h4" stroke="#ffe9b3" stroke-width="1.6" opacity=".5"/>
+  </pattern>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter>
+  <g id="gull" stroke="#173d40" stroke-width="3" stroke-linecap="round"><path d="M0 1q11-3 18 6Q22-3 35-4"/></g>
+ </defs>
+ <g clip-path="url(#frame)">
+  <path fill="url(#sky)" d="M0 0h560v520H0z"/>
+  <circle cx="188" cy="241" r="85" fill="#fff3c9"/>
+  <path fill="#fff2d1" opacity=".72" d="m0 187 200 3-107 5H0zm88-61 187-4 41 4zm227 74 245-6v11zm-279 31 160 4H0z"/>
+  <path fill="#c2836d" d="M0 225l54 10 92 55 38-7 39 21 92-23 66-32 68 7 111-55v159H0z"/>
+  <path fill="#658582" d="M0 247l69 16 53 27 22 4 52 23 99-16 102-41 26 3 73-27 64-29v135H0z"/>
+  <path fill="#306467" d="m0 270 56 15 47 26 49 16h104l91-36 65-4 96-35 52 8v92H0z"/>
+  <path fill="url(#sea)" d="M0 327h560v180H0z"/>
+  <path fill="url(#ripples)" d="M0 328h560v180H0z"/>
+  <path fill="#ffd696" d="M109 328h148l-59 5 38 3-104 4 68 2-42 5 67 2-31 5 21 2-63 3 34 3-8 5 43 3-56 4 45 3-14 3 18 4-59 3 33 5-11 4 16 1-19 4-12-7 3-43 12-15z"/>
+  <path fill="#fff4cc" opacity=".63" d="M354 145 25 261v-71z"/>
+  <g fill="#193b40">
+   <path d="m313 307 18-135h47l17 139z" fill="#fff5dc"/>
+   <path fill="#ce462b" d="m327 201 55 17 4 31-63-20zm-8 59 71 23 4 27-79-23z"/>
+   <path d="m362 174 16 1 17 136h-22z" opacity=".2"/>
+   <path d="M319 163h71v8h-71zm8 8h55l-5 10h-45zM333 130h43v34h-43z"/>
+   <path fill="#ffca73" d="M337 135h11v24h-11zm15 0h9v24h-9zm13 0h7v24h-7z"/>
+   <path fill="#bf3d26" d="m326 130 28-23 29 23z"/>
+   <path d="M325 129h59v4h-59zM353 94h3v18h-3zM343 191h6v11h-6zm-3 46h7v13h-7zm-4 50h7v12h-7z"/>
+   <path d="M320 164v-15h69v15m-62-15v15m55-15v15" stroke="#193b40" stroke-width="2" fill="none"/>
+   <circle cx="354.5" cy="99" r="3"/>
+   <path fill="#ffedc6" d="M400 284h68v35h-68z"/>
+   <path fill="#d84929" d="m393 285 18-21h47l17 21z"/>
+   <path d="M408 293h10v18h-10zm20 0h21v8h-21z"/>
+  </g>
+  <path fill="#b17b42" d="m216 376 65-58 19-11 34-10 66 12 46-5 114-34v215H239z"/>
+  <path fill="#264e4d" d="m226 358 43-16 14-25 69-9 53 12 61-10 94-35v210H201z"/>
+  <path fill="#17393e" d="m161 440 57-35 37-14 36-45 45-25 42 14 73-7 109-39v200H125z"/>
+  <path fill="#0d2b33" d="m103 478 98-24 39-35 69-19 55-56 39 9 48-2 109-40v175z"/>
+  <path d="m313 331-28 48 6-28zm56 25-10 37-49 8zm-99 62-19 27-42 7zm194-54-52 35 19-33z" fill="#47706a"/>
+  <path d="M85 395h63l-9 10H96z" fill="#15373f"/>
+  <path d="M119 345v46H90zm4 11 19 35h-19z" fill="#ffedc4"/>
+  <path d="M76 410h72m-55 5h23" stroke="#e4c194" stroke-width="2"/>
+  <use href="#gull" x="194" y="112"/><use href="#gull" transform="translate(253 88) scale(.72)"/><use href="#gull" transform="translate(256 141) scale(.57)"/>
+  <path filter="url(#paper)" opacity=".19" d="M0 0h560v520H0z"/>
+ </g>
+ <path d="M35 482h490" stroke="#18393c" stroke-width="2"/>
+ <path d="M35 495h156m178 0h156" stroke="#18393c" opacity=".4"/>
+ <text x="280" y="500" font-family="Georgia,serif" font-size="13" fill="#315052" text-anchor="middle" letter-spacing="3">SHANHAI JOURNAL</text>
+</svg>

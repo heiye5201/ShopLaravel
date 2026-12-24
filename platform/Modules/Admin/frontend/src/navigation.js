@@ -126,7 +126,7 @@ export const defaultNavigation = [
         "id": "management"
     }
 ];
-export const navigation = reactive({ groups: structuredClone(defaultNavigation), error: "" });
+export const navigation = reactive({ shortcuts: [], groups: structuredClone(defaultNavigation), error: "" });
 export const visibleNavigation = computed(() => navigation.groups.map(group => ({ ...group,
     items: group.items.filter(item => item.enabled).map(item => item.children ? { ...item, children: item.children.filter(child => child.enabled) } : item)
         .filter(item => !item.children || item.children.length),
@@ -136,8 +136,8 @@ export async function loadNavigation() {
     const current = ++generation;
     try {
         const result = await api("/navigation");
-        if (current === generation && Array.isArray(result.data) && result.data.length) { navigation.groups = result.data; navigation.error = ""; }
+        if (current === generation && Array.isArray(result.data) && result.data.length) { navigation.shortcuts = result.shortcuts ?? []; navigation.groups = result.data; navigation.error = ""; }
     } catch { if (current === generation) navigation.error = "后台导航加载失败，暂时使用现有导航。"; }
 }
-export function resetNavigation() { generation++; navigation.groups = structuredClone(defaultNavigation); navigation.error = ""; }
+export function resetNavigation() { generation++; navigation.shortcuts = []; navigation.groups = structuredClone(defaultNavigation); navigation.error = ""; }
 export function setNavigation(groups) { generation++; navigation.groups = groups; navigation.error = ""; }

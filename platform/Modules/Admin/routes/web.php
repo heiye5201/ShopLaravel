@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AdminController as ConsoleController;
 use Modules\Admin\Http\Controllers\AdvancedStyleController;
 use Modules\Admin\Http\Controllers\CategoryController;
+use Modules\Admin\Http\Controllers\CustomerController;
 use Modules\Admin\Http\Controllers\InventoryController;
 use Modules\Admin\Http\Controllers\MarketingController;
 use Modules\Admin\Http\Controllers\MenuController;
@@ -27,7 +28,19 @@ Route::prefix('api/v1/admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login');
 
     Route::middleware('auth')->group(function (): void {
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/apps', fn (AppCatalog $catalog) => ['data' => $catalog->listing()])->name('apps.index');
+        Route::patch('/apps/{slug}', function (AppCatalog $catalog, Request $request, string $slug) {
+            $preferences = $request->validate([
+                'enabled' => ['sometimes', 'boolean'],
+                'pinned' => ['sometimes', 'boolean'],
+                'in_navigation' => ['sometimes', 'boolean'],
+            ]);
+            abort_if(empty($preferences), 422);
+            $catalog->updatePreferences($slug, $preferences);
+
+            return ['data' => $catalog->listing()];
+        })->name('apps.preferences');
         Route::put('/apps/{slug}', function (AppCatalog $catalog, Request $request, string $slug) {
             $request->validate(['installed' => 'required|boolean']);
             $catalog->setInstalled($slug, $request->boolean('installed'));

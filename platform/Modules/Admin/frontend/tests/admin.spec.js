@@ -44,6 +44,12 @@ async function mockApi(page, initiallyLoggedIn = false) {
                 contentType: "application/json",
                 body: JSON.stringify(body),
             });
+        if (path === "/customers") {
+            const customers = [{ id: 1, name: "山海读者", email: "reader@example.com", created_at: "2026-12-01T08:00:00Z", last_login_at: "2026-12-02T08:00:00Z" }];
+            const search = url.searchParams.get("search") || "";
+            const data = customers.filter(row => row.name.includes(search) || row.email.includes(search));
+            return reply({ data, meta: { current_page: 1, last_page: 1, total: data.length } });
+        }
         if (path === "/apps") return reply({ data: [] });
         if (path === "/csrf") return reply({ token: "test-csrf-token" });
         if (path === "/login") {
@@ -631,6 +637,12 @@ test("顾客管理栏目支持跳转、刷新和选中", async ({ page }) => {
     await navigate(page, "顾客管理");
     await expect(page).toHaveURL(/\/admin\/customers$/);
     await expect(page.getByRole("heading", { name: "顾客管理", exact: true })).toBeVisible();
+    await expect(page.getByText("reader@example.com")).toBeVisible();
+    await page.getByLabel("搜索顾客").fill("missing");
+    await page.getByRole("button", { name: "搜索", exact: true }).click();
+    await expect(page.getByText("未找到匹配的顾客")).toBeVisible();
+    await page.getByRole("button", { name: "重置", exact: true }).click();
+    await expect(page.getByText("山海读者")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("heading", { name: "顾客管理", exact: true })).toBeVisible();
     const mobileMenu = page.getByRole("button", { name: "打开导航" });

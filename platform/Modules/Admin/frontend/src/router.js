@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { api } from "./api";
 import { auth, checkSession } from "./auth";
 import Login from "./views/Login.vue";
 import Dashboard from "./views/Dashboard.vue";
@@ -6,6 +7,11 @@ import Products from "./views/Products.vue";
 import Marketing from "./views/Marketing.vue";
 import AccountSettings from "./views/Settings.vue";
 import NotFound from "./views/NotFound.vue";
+
+async function requireNews() {
+    if (!(await api("/apps")).data.some(app => app.slug === "news" && app.installed && app.enabled !== false))
+        return "/apps/marketplace";
+}
 
 export const router = createRouter({
     history: createWebHistory("/admin"),
@@ -52,6 +58,18 @@ export const router = createRouter({
         { path: "/shop/pages/create/:kind(custom|policy)", component: () => import("./views/ShopPages.vue"), meta: { title: "创建页面" } },
         { path: "/shop/pages/:pageId/edit", component: () => import("./views/ShopPages.vue"), meta: { title: "编辑页面" } },
         { path: "/shop/menus", component: () => import("./views/Menus.vue"), meta: { title: "菜单栏" } },
+        {
+            path: "/apps/news",
+            component: () => import("../../../News/frontend/News.vue"),
+            meta: { title: "新闻管理" },
+            beforeEnter: requireNews,
+        },
+        {
+            path: "/apps/news/home",
+            component: () => import("../../../News/frontend/HomeSettings.vue"),
+            meta: { title: "首页配置" },
+            beforeEnter: requireNews,
+        },
         { path: "/shop/seo", component: () => import("./views/ShopSeo.vue"), meta: { title: "主页SEO" } },
         { path: "/apps", redirect: "/apps/installed" },
         {

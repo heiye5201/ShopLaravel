@@ -101,6 +101,17 @@ async function logout() {
                         </RouterLink>
                     </template>
                 </div>
+                <div v-if="navigation.shortcuts.length" class="nav-group">
+                    <p>常用应用</p>
+                    <template v-for="app in navigation.shortcuts" :key="app.slug">
+                        <RouterLink v-if="app.manage" :to="app.manage" class="nav-item" :class="{ selected: route.path.startsWith(app.manage) }">
+                            <img :src="app.logo" alt="" width="22" height="22" /><span>{{ app.title }}</span>
+                        </RouterLink>
+                        <a v-else :href="app.url" target="_blank" rel="noopener" class="nav-item">
+                            <img :src="app.logo" alt="" width="22" height="22" /><span>{{ app.title }}</span>
+                        </a>
+                    </template>
+                </div>
             </nav>
         </aside>
         <div class="main-shell">

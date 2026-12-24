@@ -5,6 +5,8 @@
     "providers": [],
     "files": [],
     "marketplace": {
+        "hot_rank": 2,
+        "logo": "/images/apps/tank-battle.svg",
         "title": "钢铁前线 · 坦克大战",
         "category": "游戏",
         "assets": ["game.js", "vue.global.prod.js"]

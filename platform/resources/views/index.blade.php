@@ -1,60 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ShopLaravel · 项目首页</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #f5f7fb; color: #18243b; font-family: system-ui, sans-serif; }
-        main { max-width: 1040px; margin: auto; padding: 80px 24px; }
-        .brand { color: #5264d9; font-weight: 700; letter-spacing: .08em; }
-        h1 { margin: 20px 0 16px; font-size: clamp(32px, 5vw, 52px); }
-        p { color: #637087; line-height: 1.8; }
-        nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 40px; }
-        a { display: block; padding: 28px; border: 1px solid #dfe5ef; border-radius: 16px; background: white; color: inherit; text-decoration: none; }
-        a:hover { border-color: #5264d9; }
-        a:focus-visible { outline: 3px solid #5264d9; outline-offset: 4px; }
-        h2 { margin: 0 0 12px; font-size: 22px; }
-        a p { margin: 0 0 24px; }
-        .enter { color: #5264d9; font-weight: 600; }
-    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ $current?->title ?? '城市、自然与人文' }} · 山海志</title>
+    <link rel="stylesheet" href="/css/journal.css">
 </head>
-<body>
-    <main>
-        <div class="brand">ShopLaravel</div>
-        <h1>项目首页</h1>
-        <p>从这里进入管理后台、浏览店铺演示，或探索 Liquid 模板示例。</p>
-        <nav aria-label="项目入口">
-            <a href="{{ url('/admin') }}">
-                <h2>管理后台</h2>
-                <p>管理商品、营销活动与店铺配置。</p>
-                <span class="enter">进入后台 →</span>
-            </a>
-            <a href="{{ route('liquid.theme-demo') }}">
-                <h2>店铺演示</h2>
-                <p>浏览基于 Liquid 模板渲染的店铺页面。</p>
-                <span class="enter">浏览店铺 →</span>
-            </a>
-            <a href="{{ route('liquid.home') }}">
-                <h2>Liquid Lab</h2>
-                <p>查看模板语法、标签、过滤器与架构文档。</p>
-                <span class="enter">查看示例 →</span>
-            </a>
-        </nav>
-        @if ($apps->isNotEmpty())
-            <h2 style="margin-top: 40px">已安装应用</h2>
-            <nav aria-label="已安装应用" style="margin-top: 16px">
-                @foreach ($apps as $app)
-                    <a href="{{ $app['url'] }}">
-                        <span class="brand">{{ $app['category'] }}</span>
-                        <h2>{{ $app['title'] }}</h2>
-                        <p>{{ $app['description'] }}</p>
-                        <span class="enter">打开应用 →</span>
-                    </a>
-                @endforeach
-            </nav>
+<body id="top">
+@php
+    $today = now('Asia/Shanghai');
+@endphp
+<header>
+    <a class="brand" href="/index"><span>山海志</span><small>SHANHAI JOURNAL</small></a>
+    <nav aria-label="主导航">
+        <a href="/index">首页</a>
+        @foreach ($sections as $name)
+            <a href="{{ route('news.index', ['section' => $name]) }}">{{ $name }}</a>
+        @endforeach
+        @if (($showApps ?? true) && $apps->isNotEmpty())
+            <a href="/index#apps">应用</a>
         @endif
-    </main>
+    </nav>
+    <div class="account">
+        <time datetime="{{ $today->toDateString() }}">{{ $today->format('Y 年 n 月 j 日') }}　{{ $today->locale('zh_CN')->isoFormat('dddd') }}</time>
+        @auth('reader')
+            <span>{{ auth('reader')->user()->name }}</span>
+            <form method="post" action="{{ route('reader.logout') }}">
+                @csrf
+                <button>退出登录</button>
+            </form>
+        @else
+            <a href="{{ route('reader.login') }}">登录</a>
+            <a class="join" href="{{ route('reader.register') }}">注册</a>
+        @endauth
+    </div>
+</header>
+<main>
+    @isset($home)
+        @include('news::feed')
+    @else
+        @include('installed-apps')
+        @if ($apps->isEmpty())
+            <p>暂无可用内容。</p>
+        @endif
+    @endisset
+</main>
+<footer>山海志　 /　SHANHAI JOURNAL</footer>
+@php($onHome = request()->routeIs('index') && !request()->hasAny(['section', 'page']))
+<a class="floating-home" href="{{ $onHome ? '#top' : '/index' }}"
+   aria-label="{{ $onHome ? '返回顶部' : '返回首页' }}" title="{{ $onHome ? '返回顶部' : '返回首页' }}">
+    <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        @if ($onHome)
+            <path d="M12 20V4m-7 7 7-7 7 7"/>
+        @else
+            <path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/>
+        @endif
+    </svg>
+</a>
 </body>
 </html>

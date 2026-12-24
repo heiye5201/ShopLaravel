@@ -1,0 +1,15 @@
+{
+    "name": "News",
+    "alias": "news",
+    "description": "创建、编辑和发布新闻，管理首页头条、精选文章与栏目。",
+    "providers": ["Modules\\News\\Providers\\NewsServiceProvider"],
+    "files": [],
+    "marketplace": {
+        "hot_rank": 1,
+        "logo": "/images/apps/news.svg",
+        "title": "新闻管理",
+        "category": "内容",
+        "url": "/news",
+        "manage": "/apps/news"
+    }
+}

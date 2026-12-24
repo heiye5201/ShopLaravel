@@ -14,14 +14,16 @@ class LiquidIndexTest extends TestCase
         $this->get('/')->assertRedirect('/index');
     }
 
-    public function test_project_index_page_links_to_project_sections(): void
+    public function test_index_shows_journal_without_project_shortcuts(): void
     {
         $this->get('/index')
             ->assertOk()
-            ->assertSeeText('项目首页')
-            ->assertSee(url('/admin'), false)
-            ->assertSee(route('liquid.home'), false)
-            ->assertSee(route('liquid.theme-demo'), false);
+            ->assertSeeText('山海志')
+            ->assertDontSeeText('编辑精选')
+            ->assertDontSeeText('管理后台')
+            ->assertDontSeeText('店铺演示')
+            ->assertDontSeeText('Liquid Lab')
+            ->assertDontSeeText('已安装应用');
     }
 
     public function test_home_page_links_to_every_liquid_demo(): void

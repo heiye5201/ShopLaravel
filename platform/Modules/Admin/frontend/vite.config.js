@@ -22,9 +22,15 @@ export default defineConfig(({ mode, command }) => {
             emptyOutDir: true,
         },
         server: {
+            fs: {
+                allow: [".", "../../News/frontend", "../../../public"].map(path =>
+                    fileURLToPath(new URL(path, import.meta.url)),
+                ),
+            },
             port: 5174,
             strictPort: true,
             proxy: {
+                "/images": { target: env.API_PROXY_TARGET || "http://shop_jwj.test", changeOrigin: true },
                 "/storage": { target: env.API_PROXY_TARGET || "http://shop_jwj.test", changeOrigin: true },
                 "/api": {
                     target: env.API_PROXY_TARGET || "http://shop_jwj.test",

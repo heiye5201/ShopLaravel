@@ -1,0 +1,8 @@
+{
+    "name": "shop/news",
+    "autoload": {
+        "psr-4": {
+            "Modules\\News\\": "app/"
+        }
+    }
+}

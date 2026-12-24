@@ -10,6 +10,29 @@ class AppCenterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_app_preferences_and_home_logos(): void
+    {
+        $api = '/api/v1/admin/apps/tank-battle';
+        $this->patchJson($api, ['enabled' => true])->assertUnauthorized();
+        $this->actingAs(User::factory()->create());
+        $this->patchJson($api, ['pinned' => true])->assertNotFound();
+        $this->putJson('/api/v1/admin/apps/news', ['installed' => true])->assertOk();
+        $this->putJson($api, ['installed' => true])->assertOk();
+        $this->patchJson($api, ['in_navigation' => true, 'pinned' => true])
+            ->assertOk()->assertJsonPath('data.0.slug', 'tank-battle');
+        $this->getJson('/api/v1/admin/navigation')->assertJsonPath('shortcuts.0.slug', 'tank-battle');
+        $this->get('/index')->assertSeeInOrder(['/images/apps/tank-battle.svg', '/images/apps/news.svg']);
+        $this->patchJson($api, ['enabled' => false])->assertOk()->assertJsonPath('data.0.installed', true);
+        $this->get('/index')->assertDontSee('/images/apps/tank-battle.svg');
+        $this->get('/apps/tank-battle/play')->assertNotFound();
+        $this->getJson('/api/v1/admin/navigation')->assertJsonCount(0, 'shortcuts');
+        $this->patchJson($api, ['enabled' => true])->assertOk();
+        $this->get('/apps/tank-battle/play')->assertOk();
+        $this->patchJson('/api/v1/admin/apps/news', ['enabled' => false])->assertOk();
+        $this->get('/news')->assertNotFound();
+        $this->get('/index')->assertOk()->assertDontSee('/images/apps/news.svg')->assertSee('/images/apps/tank-battle.svg');
+    }
+
     public function test_installation_controls_home_and_game_access(): void
     {
         $api = '/api/v1/admin/apps/tank-battle';

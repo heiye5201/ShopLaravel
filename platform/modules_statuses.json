@@ -2,5 +2,6 @@
     "Liquid": true,
     "AdminGraphQl": true,
     "Admin": true,
-    "TankBattle": true
+    "TankBattle": true,
+    "News": true
 }
