@@ -10,6 +10,7 @@ use Modules\Admin\Http\Controllers\CategoryController;
 use Modules\Admin\Http\Controllers\CustomerController;
 use Modules\Admin\Http\Controllers\InventoryController;
 use Modules\Admin\Http\Controllers\MarketingController;
+use Modules\Admin\Http\Controllers\MediaController;
 use Modules\Admin\Http\Controllers\MenuController;
 use Modules\Admin\Http\Controllers\NavigationController;
 use Modules\Admin\Http\Controllers\ShopPageController;
@@ -28,6 +29,12 @@ Route::prefix('api/v1/admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login');
 
     Route::middleware('auth')->group(function (): void {
+        Route::get('/files', [MediaController::class, 'index'])->name('files.index');
+        Route::post('/files', [MediaController::class, 'upload'])->middleware('throttle:60,1,media')->name('files.store');
+        Route::post('/files/url', [MediaController::class, 'importUrl'])->middleware('throttle:15,1,media-url')->name('files.url');
+        Route::post('/files/chunks', [MediaController::class, 'chunk'])->middleware('throttle:240,1,chunks')->name('files.chunk');
+        Route::post('/files/groups', [MediaController::class, 'createGroup'])->name('files.groups.store');
+        Route::patch('/files/group', [MediaController::class, 'move'])->name('files.move');
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/apps', fn (AppCatalog $catalog) => ['data' => $catalog->listing()])->name('apps.index');
         Route::patch('/apps/{slug}', function (AppCatalog $catalog, Request $request, string $slug) {

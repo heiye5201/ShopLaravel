@@ -12,18 +12,19 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Modules\Admin\Http\Requests\UpdateProfileRequest;
+use Modules\Admin\Services\MediaLibrary;
 
 class AdminController extends Controller
 {
-    public function uploadProductImage(Request $request): JsonResponse
+    public function uploadProductImage(Request $request, MediaLibrary $library): JsonResponse
     {
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
         ]);
-        $path = $request->file('image')->store('products', 'public');
-        abort_if($path === false, 500, '图片上传失败，请重试。');
+        $image = $request->file('image');
+        $record = $library->store($image, $image->getClientOriginalName(), $request->user()->id);
 
-        return response()->json(['data' => ['url' => '/storage/'.$path]], 201);
+        return response()->json(['data' => ['url' => $record->url]], 201);
     }
 
     public function me(Request $request): UserResource

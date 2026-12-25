@@ -17,7 +17,9 @@ export async function api(path, options = {}) {
     const multipart = options.body instanceof FormData;
     let response;
     try {
-        response = await fetch(`/api/v1/admin${path}`, {
+        if (multipart && options.onProgress) {
+            response = await uploadWithProgress(path, options.body, options.onProgress);
+        } else response = await fetch(`/api/v1/admin${path}`, {
             method,
             credentials: "include",
             cache: "no-store",
@@ -60,4 +62,21 @@ export function errorText(error) {
             .flat()
             .join(" ") || error.message
     );
+}
+
+function uploadWithProgress(path, body, onProgress) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/v1/admin" + path);
+        xhr.withCredentials = true;
+        xhr.setRequestHeader("Accept", "application/json");
+        xhr.setRequestHeader("X-CSRF-TOKEN", csrfToken);
+        xhr.upload.onprogress = event => {
+            if (event.lengthComputable) onProgress(event.loaded / event.total);
+        };
+        xhr.onerror = xhr.onabort = xhr.ontimeout = reject;
+        xhr.timeout = 120000;
+        xhr.onload = () => resolve(new Response(xhr.responseText, { status: xhr.status }));
+        xhr.send(body);
+    });
 }

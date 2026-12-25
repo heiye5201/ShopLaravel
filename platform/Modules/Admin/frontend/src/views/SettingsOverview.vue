@@ -10,6 +10,7 @@ const cards = [
     { title: "结账设置", icon: "orders" },
     { title: "操作日志", icon: "edit" },
     { title: "员工账号", icon: "customers" },
+    { title: "文件", icon: "folder", to: "/settings/files", description: "管理您上传的图片和视频" },
     {
         title: "政策条款",
         icon: "orders",
@@ -37,7 +38,11 @@ const cards = [
             :to="card.to"
             class="panel settings-tile"
         >
-            <Icon :name="card.icon" :size="36" />
+            <svg v-if="card.icon === 'folder'" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#252525" stroke-width="2.5" stroke-linecap="round">
+                <path d="M3 12a5 5 0 0 1 5-5h7l6 5h15a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM3 18h38" />
+                <path d="M10 32h9" stroke="#ff873a" />
+            </svg>
+            <Icon v-else :name="card.icon" :size="36" />
             <h2>{{ card.title }}</h2>
             <p class="muted">{{ card.description ?? "暂未开放" }}</p>
         </component>

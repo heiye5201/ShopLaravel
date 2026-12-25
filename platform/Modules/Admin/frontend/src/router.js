@@ -83,6 +83,7 @@ export const router = createRouter({
             meta: { title: "应用市场", emptyTitle: "暂无可用应用" },
         },
         { path: "/settings", component: () => import("./views/SettingsOverview.vue"), meta: { title: "设置" } },
+        { path: "/settings/files", component: () => import("./views/Files.vue"), meta: { title: "文件" } },
         { path: "/settings/account", component: AccountSettings, meta: { title: "账号设置" } },
         {
             path: "/:pathMatch(.*)*",
